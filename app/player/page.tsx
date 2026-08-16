@@ -6,68 +6,63 @@ import MusicPlayer from "@/components/MusicPlayer";
 
 function PlayerContent() {
   const searchParams = useSearchParams();
-
   const destination = searchParams.get("destination") || "College";
   const weather = searchParams.get("weather") || "Sunny";
   const time = searchParams.get("time") || "Morning";
   const vibe = searchParams.get("vibe") || "Chill";
 
+  const isRainy = weather.toLowerCase() === "rainy";
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-black">
 
-      {/* ================= SAME WALLPAPER — SHARP ================= */}
+      {/* ── Wallpaper — sharp, no blur ── */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: "url('/assets/images/wallpaper.jpg')",
-        }}
+        style={{ backgroundImage: "url('/assets/images/wallpaper.jpg')" }}
       />
 
-      {/* Very subtle readability overlay.
-          NO BLUR HERE. */}
-      <div className="absolute inset-0 bg-black/15" />
+      {/* ── Rain tint when rainy ── */}
+      {isRainy && (
+        <div className="absolute inset-0 bg-sky-950/30 mix-blend-multiply" />
+      )}
 
-      {/* Bottom readability gradient */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
+      {/* ── Gradient overlay for readability ── */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/25" />
 
-      {/* ================= CONTENT ================= */}
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-5 py-10">
+      {/* ── Content ── */}
+      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-10">
+        <div className="w-full max-w-lg">
 
-        <div className="w-full max-w-3xl">
-
-          {/* Top branding */}
-          <div className="mb-8 text-center text-white">
-
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.4em] text-white/70">
+          {/* Branding */}
+          <div className="mb-7 text-center text-white animate-slide-up">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.45em] text-white/60">
               Pune • PMPL
             </p>
-
             <h1 className="text-5xl font-black tracking-tight drop-shadow-2xl md:text-6xl">
               PMPL FM
             </h1>
-
-            <p className="mt-3 text-sm text-white/75">
+            <p className="mt-2 text-sm text-white/60">
               {vibe} • {weather} • {time} • {destination}
             </p>
-
           </div>
 
-          {/* Music player */}
-          <div className="rounded-[32px] border border-white/20 bg-black/45 p-5 shadow-2xl backdrop-blur-md md:p-7">
+          {/* Player card */}
+          <div className="glass rounded-[32px] p-5 shadow-2xl animate-slide-up-d1 md:p-7">
+            <MusicPlayer context={{ destination, weather, time, vibe }} />
+          </div>
 
-            <MusicPlayer
-              context={{
-                destination,
-                weather,
-                time,
-                vibe,
-              }}
-            />
-
+          {/* Back link */}
+          <div className="mt-5 text-center animate-fade-in">
+            <button
+              onClick={() => (window.location.href = "/")}
+              className="text-xs text-white/35 hover:text-white/70 transition underline underline-offset-4"
+            >
+              ← Change journey
+            </button>
           </div>
 
         </div>
-
       </div>
     </main>
   );
@@ -78,7 +73,7 @@ export default function PlayerPage() {
     <Suspense
       fallback={
         <main className="flex min-h-screen items-center justify-center bg-black text-white">
-          Loading your journey...
+          <p className="animate-pulse text-sm text-white/60">Loading your journey...</p>
         </main>
       }
     >
