@@ -1,208 +1,234 @@
-"use client";
+import { JourneyContext } from "@/components/MusicPlayer";
+import { getSearchQueriesForContext } from "./music-context";
+import { getValidToken } from "./spotify-token";
 
-import {
-  getValidSpotifyAccessToken,
-  refreshSpotifyAccessToken,
-} from "./spotify-auth";
-
-async function spotifyFetch(
-  url: string,
-  options: RequestInit = {}
-): Promise<Response> {
-  let token =
-    await getValidSpotifyAccessToken();
-
-  let response =
-    await fetch(url, {
-      ...options,
-
-      headers: {
-        ...(options.headers || {}),
-        Authorization:
-          `Bearer ${token}`,
-      },
-    });
-
-  /*
-   * If the current token is rejected,
-   * refresh once and retry.
-   */
-
-  if (response.status === 401) {
-    token =
-      await refreshSpotifyAccessToken();
-
-    response =
-      await fetch(url, {
-        ...options,
-
-        headers: {
-          ...(options.headers || {}),
-          Authorization:
-            `Bearer ${token}`,
-        },
-      });
-  }
-
-  return response;
+export interface SpotifyTrack {
+    id: string;
+    uri: string;
+    name: string;
+    artist: string;
+    albumArt: string;
+    durationMs: number;
 }
 
-export async function playPlaylistOnDevice(
-  deviceId: string,
-  playlistUri: string
-): Promise<void> {
-  if (!deviceId) {
-    throw new Error(
-      "Spotify player device is not ready."
-    );
-  }
+export async function getTracksForContext(
+    context: JourneyContext
+): Promise<SpotifyTrack[]> {
+    const token = await getValidToken();
 
-  if (!playlistUri) {
-    throw new Error(
-      "No Spotify playlist was selected."
-    );
-  }
+    const queries = getSearchQueriesForContext(context);
 
-  /*
-   * Transfer playback to PMPL FM.
-   */
-  const transferResponse =
-    await spotifyFetch(
-      "https://api.spotify.com/v1/me/player",
-      {
-        method: "PUT",
+    const allTracks: SpotifyTrack[] = [];
+    const seenIds = new Set<string>();
 
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
+    for (const query of queries) {
+        try {
+            const q = encodeURIComponent(query);
 
-        body: JSON.stringify({
-          device_ids: [deviceId],
-          play: false,
-        }),
-      }
-    );
+            const res = await fetch(
+                `https://api.spotify.com/v1/search?q=${q}&type=track&limit=10`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
 
-  if (
-    !transferResponse.ok &&
-    transferResponse.status !== 204
-  ) {
-    const text =
-      await transferResponse.text();
+            if (res.status === 401) {
+                throw new Error(
+                    "Spotify session expired. Please reconnect Spotify."
+                );
+            }
 
-    console.error(
-      "Spotify transfer error:",
-      transferResponse.status,
-      text
-    );
+            if (!res.ok) {
+                const errorText = await res.text();
 
-    throw new Error(
-      "Could not connect PMPL FM to Spotify playback."
-    );
-  }
+                console.warn(
+                    `Spotify search failed for "${query}":`,
+                    res.status,
+                    errorText
+                );
 
-  /*
-   * Give Spotify time to register
-   * the browser player.
-   */
-  await new Promise(
-    (resolve) =>
-      setTimeout(resolve, 800)
-  );
+                continue;
+            }
 
-  /*
-   * Explicitly turn shuffle OFF.
-   */
-  const shuffleResponse =
-    await spotifyFetch(
-      `https://api.spotify.com/v1/me/player/shuffle?state=false&device_id=${encodeURIComponent(
-        deviceId
-      )}`,
-      {
-        method: "PUT",
-      }
-    );
+            const data = await res.json();
 
-  if (
-    !shuffleResponse.ok &&
-    shuffleResponse.status !== 204
-  ) {
-    console.warn(
-      "Could not disable Spotify shuffle:",
-      shuffleResponse.status
-    );
-  }
+            const items = data?.tracks?.items || [];
 
-  await new Promise(
-    (resolve) =>
-      setTimeout(resolve, 250)
-  );
+            for (const item of items) {
+                if (!item?.id) continue;
 
-  /*
-   * Start the actual playlist context.
-   *
-   * This plays the playlist itself rather than
-   * searching Spotify for random matching tracks.
-   */
-  const response =
-    await spotifyFetch(
-      `https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(
-        deviceId
-      )}`,
-      {
-        method: "PUT",
+                if (item.is_playable === false) continue;
 
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
+                if (seenIds.has(item.id)) continue;
 
-        body: JSON.stringify({
-          context_uri:
-            playlistUri,
+                seenIds.add(item.id);
 
-          offset: {
-            position: 0,
-          },
+                allTracks.push({
+                    id: item.id,
+                    uri: item.uri,
+                    name: item.name,
 
-          position_ms: 0,
-        }),
-      }
-    );
+                    artist:
+                        item.artists
+                            ?.map(
+                                (artist: { name: string }) =>
+                                    artist.name
+                            )
+                            .join(", ") ||
+                        "Unknown Artist",
 
-  if (
-    response.status === 403
-  ) {
-    throw new Error(
-      "Spotify blocked playback. A Spotify Premium account is required."
-    );
-  }
+                    albumArt:
+                        item.album?.images?.[0]?.url ||
+                        "/assets/images/wallpaper.jpg",
 
-  if (
-    response.status === 404
-  ) {
-    throw new Error(
-      "This Spotify playlist is unavailable."
-    );
-  }
+                    durationMs: item.duration_ms || 0,
+                });
+            }
+        } catch (error) {
+            if (
+                error instanceof Error &&
+                (error.message.includes("session expired") ||
+                    error.message.includes("Not authenticated"))
+            ) {
+                throw error;
+            }
 
-  if (!response.ok) {
-    const text =
-      await response.text();
+            console.error(
+                `Error searching query "${query}":`,
+                error
+            );
+        }
+    }
 
-    console.error(
-      "Spotify playback error:",
-      response.status,
-      text
+    if (allTracks.length === 0) {
+        throw new Error(
+            "No songs found for this Pune vibe. Try another vibe."
+        );
+    }
+
+    // Keep the playlist varied without creating an excessively large queue.
+    return allTracks
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 10);
+}
+
+export async function playTracksOnDevice(
+    deviceId: string,
+    uris: string[]
+) {
+    const token = await getValidToken();
+
+    if (!deviceId) {
+        throw new Error(
+            "Spotify player device is not ready."
+        );
+    }
+
+    if (!uris.length) {
+        throw new Error(
+            "No songs were found for this journey."
+        );
+    }
+
+    /*
+     * IMPORTANT:
+     * Transfer Spotify playback to the PMPL FM
+     * browser player before starting the queue.
+     */
+    const transferResponse = await fetch(
+        "https://api.spotify.com/v1/me/player",
+        {
+            method: "PUT",
+
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+                device_ids: [deviceId],
+                play: false,
+            }),
+        }
     );
 
-    throw new Error(
-      `Spotify playback failed (${response.status}).`
-    );
-  }
+    if (
+        !transferResponse.ok &&
+        transferResponse.status !== 204
+    ) {
+        const errorText =
+            await transferResponse.text();
 
-  console.log(
-    "🎵 PMPL FM playlist playback started."
-  );
+        console.error(
+            "Spotify device transfer failed:",
+            transferResponse.status,
+            errorText
+        );
+
+        throw new Error(
+            "Could not connect PMPL FM to Spotify playback."
+        );
+    }
+
+    /*
+     * Small delay gives Spotify time to register
+     * the browser player as the active device.
+     */
+    await new Promise((resolve) =>
+        setTimeout(resolve, 500)
+    );
+
+    /*
+     * Start the selected tracks.
+     */
+    const response = await fetch(
+        `https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(
+            deviceId
+        )}`,
+        {
+            method: "PUT",
+
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+                uris,
+            }),
+        }
+    );
+
+    if (response.status === 401) {
+        throw new Error(
+            "Spotify session expired. Please reconnect Spotify."
+        );
+    }
+
+    if (response.status === 403) {
+        throw new Error(
+            "Spotify blocked playback. A Spotify Premium account is required."
+        );
+    }
+
+    if (!response.ok) {
+        const errorText =
+            await response.text();
+
+        console.error(
+            "Spotify playback failed:",
+            response.status,
+            errorText
+        );
+
+        throw new Error(
+            `Spotify playback failed (${response.status}).`
+        );
+    }
+
+    console.log(
+        "🎵 PMPL FM playback started successfully."
+    );
 }

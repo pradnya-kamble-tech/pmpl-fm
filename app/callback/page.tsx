@@ -2,11 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const CLIENT_ID =
-  process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID;
+const CLIENT_ID = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID;
 
-const REDIRECT_URI =
-  "http://127.0.0.1:3000/callback";
+const REDIRECT_URI = "http://127.0.0.1:3000/callback";
 
 export default function CallbackPage() {
   const hasRun = useRef(false);
@@ -14,10 +12,11 @@ export default function CallbackPage() {
   const [message, setMessage] =
     useState("Connecting to Spotify...");
 
-  const [details, setDetails] =
-    useState("");
+  const [details, setDetails] = useState("");
 
   useEffect(() => {
+    // Prevent React Strict Mode from
+    // exchanging the Spotify code twice.
     if (hasRun.current) {
       return;
     }
@@ -27,40 +26,26 @@ export default function CallbackPage() {
     async function exchangeCode() {
       try {
         if (!CLIENT_ID) {
-          setMessage(
-            "Spotify configuration error"
-          );
-
+          setMessage("Spotify configuration error");
           setDetails(
             "NEXT_PUBLIC_SPOTIFY_CLIENT_ID is missing."
           );
-
           return;
         }
 
-        const params =
-          new URLSearchParams(
-            window.location.search
-          );
+        const params = new URLSearchParams(
+          window.location.search
+        );
 
-        const code =
-          params.get("code");
-
-        const state =
-          params.get("state");
-
-        const spotifyError =
-          params.get("error");
+        const code = params.get("code");
+        const state = params.get("state");
+        const spotifyError = params.get("error");
 
         if (spotifyError) {
           setMessage(
             "Spotify authorization failed"
           );
-
-          setDetails(
-            spotifyError
-          );
-
+          setDetails(spotifyError);
           return;
         }
 
@@ -68,11 +53,9 @@ export default function CallbackPage() {
           setMessage(
             "No authorization code received"
           );
-
           setDetails(
             "Spotify did not return an authorization code."
           );
-
           return;
         }
 
@@ -92,7 +75,7 @@ export default function CallbackPage() {
           );
 
           setDetails(
-            "Please start the Spotify connection again from PMPL FM."
+            "spotify_auth_state was not found."
           );
 
           return;
@@ -119,7 +102,7 @@ export default function CallbackPage() {
           );
 
           setDetails(
-            "Please start the Spotify connection again."
+            "spotify_code_verifier was not found."
           );
 
           return;
@@ -129,51 +112,54 @@ export default function CallbackPage() {
           "Connecting your Spotify..."
         );
 
-        const body =
-          new URLSearchParams();
+        const body = new URLSearchParams();
 
-        body.set(
+        body.append(
           "client_id",
           CLIENT_ID
         );
 
-        body.set(
+        body.append(
           "grant_type",
           "authorization_code"
         );
 
-        body.set(
+        body.append(
           "code",
           code
         );
 
-        body.set(
+        body.append(
           "redirect_uri",
           REDIRECT_URI
         );
 
-        body.set(
+        body.append(
           "code_verifier",
           codeVerifier
         );
 
-        const response =
-          await fetch(
-            "https://accounts.spotify.com/api/token",
-            {
-              method: "POST",
+        const response = await fetch(
+          "https://accounts.spotify.com/api/token",
+          {
+            method: "POST",
 
-              headers: {
-                "Content-Type":
-                  "application/x-www-form-urlencoded",
-              },
+            headers: {
+              "Content-Type":
+                "application/x-www-form-urlencoded",
+            },
 
-              body: body.toString(),
-            }
-          );
+            body: body.toString(),
+          }
+        );
 
         const data =
           await response.json();
+
+        console.log(
+          "Spotify token response:",
+          data
+        );
 
         if (!response.ok) {
           setMessage(
@@ -181,50 +167,21 @@ export default function CallbackPage() {
           );
 
           setDetails(
-            `${data?.error || "Unknown error"}\n\n${
-              data?.error_description || ""
+            `${data.error || "Unknown error"}\n\n${data.error_description ||
+            ""
             }`
           );
 
           return;
         }
 
-        if (!data.access_token) {
-          setMessage(
-            "Spotify did not return an access token"
-          );
-
-          setDetails(
-            "Please reconnect Spotify."
-          );
-
-          return;
-        }
-
-        const scopes =
-          String(
-            data.scope || ""
-          ).split(" ");
-
-        if (
-          !scopes.includes("streaming")
-        ) {
-          setMessage(
-            "Spotify playback permission missing"
-          );
-
-          setDetails(
-            "Reconnect Spotify and approve the playback permission."
-          );
-
-          return;
-        }
-
+        // Save access token
         localStorage.setItem(
           "spotify_access_token",
           data.access_token
         );
 
+        // Save refresh token
         if (data.refresh_token) {
           localStorage.setItem(
             "spotify_refresh_token",
@@ -232,23 +189,18 @@ export default function CallbackPage() {
           );
         }
 
+        // Save expiry time
         if (data.expires_in) {
           localStorage.setItem(
             "spotify_token_expires_at",
             String(
               Date.now() +
-                data.expires_in * 1000
+              data.expires_in * 1000
             )
           );
         }
 
-        if (data.scope) {
-          localStorage.setItem(
-            "spotify_scope",
-            data.scope
-          );
-        }
-
+        // Clean temporary authentication data
         localStorage.removeItem(
           "spotify_code_verifier"
         );
@@ -266,8 +218,8 @@ export default function CallbackPage() {
         );
 
         setTimeout(() => {
-          window.location.replace("/");
-        }, 1000);
+          window.location.href = "/";
+        }, 1500);
       } catch (error) {
         console.error(
           "Spotify connection error:",
@@ -292,6 +244,7 @@ export default function CallbackPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-black px-6 text-white">
       <div className="max-w-xl text-center">
+
         <div className="mb-6 text-5xl">
           🎧
         </div>
@@ -305,6 +258,7 @@ export default function CallbackPage() {
             {details}
           </p>
         )}
+
       </div>
     </main>
   );
