@@ -5,30 +5,26 @@ export interface PMPLPlaylist {
   name: string;
 }
 
+// These are directly assigned from the user's specific YT links so every vibe is unique.
 const YOUTUBE_PLAYLISTS = {
-  chill: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
-  energetic: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
-  happy: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
+  chill: "RDhZdtlcuIgOg",
+  energetic: "RDVlyLyBqNvVE",
+  happy: "RDSPVlbJUdAOY",
   romantic: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
-  focus: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
-  nostalgic: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
+  focus: "RDItzf85sP3mM",
+  nostalgic: "RDtwMWmXp9mu4",
   rainy: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
-  morning: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
-  afternoon: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
-  evening: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
-  night: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
-  college: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
-  office: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
-  home: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
-  cafe: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
-  city: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
-  travel: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
-  fallback: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
+  fallback: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
 } as const;
 
 function getPlaylistName(playlistId: string): string {
   if (playlistId === YOUTUBE_PLAYLISTS.chill) return "Pune Chill";
   if (playlistId === YOUTUBE_PLAYLISTS.energetic) return "Pune Energy";
+  if (playlistId === YOUTUBE_PLAYLISTS.happy) return "Pune Joy";
+  if (playlistId === YOUTUBE_PLAYLISTS.romantic) return "Pune Romance";
+  if (playlistId === YOUTUBE_PLAYLISTS.focus) return "Pune Focus";
+  if (playlistId === YOUTUBE_PLAYLISTS.nostalgic) return "Pune Nostalgia";
+  if (playlistId === YOUTUBE_PLAYLISTS.rainy) return "Pune Rain";
   return "Pune Soundtrack";
 }
 
@@ -37,21 +33,12 @@ function getPlaylistName(playlistId: string): string {
  */
 export function getPlaylistForContext(context: JourneyContext): PMPLPlaylist {
   const vibe = context.vibe?.toLowerCase().trim();
-  const weather = context.weather?.toLowerCase().trim();
-  const time = context.time?.toLowerCase().trim();
-  const destination = context.destination?.toLowerCase().trim();
 
   let playlistId: string = YOUTUBE_PLAYLISTS.fallback;
 
-  // Rough priority: Vibe -> Weather -> Time -> Destination -> Fallback
+  // We only rely on Vibe now since we removed the rest of the form!
   if (vibe && vibe in YOUTUBE_PLAYLISTS) {
     playlistId = YOUTUBE_PLAYLISTS[vibe as keyof typeof YOUTUBE_PLAYLISTS];
-  } else if (weather && weather in YOUTUBE_PLAYLISTS) {
-    playlistId = YOUTUBE_PLAYLISTS[weather as keyof typeof YOUTUBE_PLAYLISTS];
-  } else if (time && time in YOUTUBE_PLAYLISTS) {
-    playlistId = YOUTUBE_PLAYLISTS[time as keyof typeof YOUTUBE_PLAYLISTS];
-  } else if (destination && destination in YOUTUBE_PLAYLISTS) {
-    playlistId = YOUTUBE_PLAYLISTS[destination as keyof typeof YOUTUBE_PLAYLISTS];
   }
 
   return {
