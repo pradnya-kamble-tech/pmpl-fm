@@ -1,61 +1,61 @@
-import { JourneyContext } from "@/components/MusicPlayer";
+import type { JourneyContext } from "@/components/MusicPlayer";
 
-/**
- * Curated playlists grouped by vibe/mood.
- * Each entry is a valid 22-character Spotify playlist ID.
- */
-const PLAYLISTS = {
-    chill: ["2WSYEu7YAR0FfeXOp8iUGP", "3nyh4kwsuHsTIedASCOhT7", "37i9dQZF1DWXLh1BUkKuEw"],
-    energetic: ["1eQ2qqs4cTHcHGsCYZMMEy", "76xIlROxxYoQH2Ipfi2TU5", "3X6owB59lIEZjEQrm4AZRq"],
-    happy: ["7urdeTyz4ZWYJXYMlIMhoJ", "2QqHnHHy7d9UJhklTGZCVb", "37i9dQZF1EIf55lEZDJxQM"],
-    romantic: ["2VInJrpDJ67aiCIDDY7WQP", "37i9dQZF1DWSoLBQNkZBKc", "0i2S0eEdftTrmLKueMWUKX"],
-    focus: ["5l39g8wnCtpoWFNjZdFvp4", "7sTkp2X5Aq84v9w9UtfkaF", "4nqbYFYZOCospBb4miwHWy"],
-    morning: ["16agPH9DknDtGEIspYNL66", "1aSqxe3N92sUFtjYaI2nJZ", "37i9dQZF1DWXLh1BUkKuEw"],
-    nostalgic: ["0cvndIowysBCgrRt7EJhlr", "0zc6Hq9OIAengtGG6a3lfs", "7cPjdagbwxLbT76i62jSmf"],
-    rainy: ["2c1rFQcPmMWdJcOSChEgaa", "1IvEH3HDObcFnkFW6zeWvM", "0i2S0eEdftTrmLKueMWUKX"],
-    travel: ["27ywATBl5BAZ7mD9CgD9cq", "02uXGKglrYZD67gcyxkvTd", "37i9dQZF1DWVq1SXCH6uFn"],
-    college: ["7i6MPPkIcrMjqtNnZ6cYlP", "2HcHd7HMQUqKY0zacrHOjF", "1eQ2qqs4cTHcHGsCYZMMEy"],
-    office: ["29jNe6xOkmlD9v3yCRSR30", "2E5fAFlrE1N5ZaBIHFH8vl", "0mewvSrUdFGchG49eFObUw"],
-    evening: ["6Ail4atkMPnFdPpAMVcbJ8i", "2WSYEu7YAR0FfeXOp8iUGP", "0i2S0eEdftTrmLKueMWUKX"],
-    night: ["2VInJrpDJ67aiCIDDY7WQP", "0i2S0eEdftTrmLKueMWUKX", "0cvndIowysBCgrRt7EJhlr"],
-    fallback: ["2WSYEu7YAR0FfeXOp8iUGP", "37i9dQZF1DWXLh1BUkKuEw", "37i9dQZF1EIf55lEZDJxQM"],
+export interface PMPLPlaylist {
+  id: string;
+  name: string;
+}
+
+const YOUTUBE_PLAYLISTS = {
+  chill: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
+  energetic: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
+  happy: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
+  romantic: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
+  focus: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
+  nostalgic: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
+  rainy: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
+  morning: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
+  afternoon: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
+  evening: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
+  night: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
+  college: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
+  office: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
+  home: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
+  cafe: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
+  city: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
+  travel: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
+  fallback: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
 } as const;
 
-function pickRandom(arr: readonly string[]): string {
-    return arr[Math.floor(Math.random() * arr.length)];
+function getPlaylistName(playlistId: string): string {
+  if (playlistId === YOUTUBE_PLAYLISTS.chill) return "Pune Chill";
+  if (playlistId === YOUTUBE_PLAYLISTS.energetic) return "Pune Energy";
+  return "Pune Soundtrack";
 }
 
 /**
- * Returns a Spotify playlist ID that best matches the current journey context.
- * Priority: vibe → weather → time → destination → fallback.
+ * Selects a curated YouTube playlist based on the user's journey.
  */
-export function getPlaylistForContext(context: JourneyContext): string {
-    const vibe = context.vibe?.toLowerCase().trim();
-    const weather = context.weather?.toLowerCase().trim();
-    const time = context.time?.toLowerCase().trim();
-    const destination = context.destination?.toLowerCase().trim();
+export function getPlaylistForContext(context: JourneyContext): PMPLPlaylist {
+  const vibe = context.vibe?.toLowerCase().trim();
+  const weather = context.weather?.toLowerCase().trim();
+  const time = context.time?.toLowerCase().trim();
+  const destination = context.destination?.toLowerCase().trim();
 
-    // ----- VIBE (highest priority) -----
-    if (vibe === "chill") return pickRandom(PLAYLISTS.chill);
-    if (vibe === "energetic") return pickRandom(PLAYLISTS.energetic);
-    if (vibe === "happy") return pickRandom(PLAYLISTS.happy);
-    if (vibe === "romantic") return pickRandom(PLAYLISTS.romantic);
-    if (vibe === "focus") return pickRandom(PLAYLISTS.focus);
-    if (vibe === "nostalgic") return pickRandom(PLAYLISTS.nostalgic);
+  let playlistId: string = YOUTUBE_PLAYLISTS.fallback;
 
-    // ----- WEATHER -----
-    if (weather === "rainy") return pickRandom(PLAYLISTS.rainy);
+  // Rough priority: Vibe -> Weather -> Time -> Destination -> Fallback
+  if (vibe && vibe in YOUTUBE_PLAYLISTS) {
+    playlistId = YOUTUBE_PLAYLISTS[vibe as keyof typeof YOUTUBE_PLAYLISTS];
+  } else if (weather && weather in YOUTUBE_PLAYLISTS) {
+    playlistId = YOUTUBE_PLAYLISTS[weather as keyof typeof YOUTUBE_PLAYLISTS];
+  } else if (time && time in YOUTUBE_PLAYLISTS) {
+    playlistId = YOUTUBE_PLAYLISTS[time as keyof typeof YOUTUBE_PLAYLISTS];
+  } else if (destination && destination in YOUTUBE_PLAYLISTS) {
+    playlistId = YOUTUBE_PLAYLISTS[destination as keyof typeof YOUTUBE_PLAYLISTS];
+  }
 
-    // ----- TIME -----
-    if (time === "morning") return pickRandom(PLAYLISTS.morning);
-    if (time === "evening") return pickRandom(PLAYLISTS.evening);
-    if (time === "night") return pickRandom(PLAYLISTS.night);
-
-    // ----- DESTINATION -----
-    if (destination === "college") return pickRandom(PLAYLISTS.college);
-    if (destination === "office") return pickRandom(PLAYLISTS.office);
-    if (destination === "travel") return pickRandom(PLAYLISTS.travel);
-
-    // ----- FALLBACK -----
-    return pickRandom(PLAYLISTS.fallback);
+  return {
+    id: playlistId,
+    name: getPlaylistName(playlistId),
+  };
 }

@@ -6,12 +6,9 @@ import MusicPlayer from "@/components/MusicPlayer";
 
 function PlayerContent() {
   const searchParams = useSearchParams();
-  const destination = searchParams.get("destination") || "College";
-  const weather = searchParams.get("weather") || "Sunny";
-  const time = searchParams.get("time") || "Morning";
   const vibe = searchParams.get("vibe") || "Chill";
 
-  const isRainy = weather.toLowerCase() === "rainy";
+  const isRainy = vibe.toLowerCase() === "rainy";
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-black">
@@ -37,28 +34,26 @@ function PlayerContent() {
           {/* Branding */}
           <div className="mb-7 text-center text-white animate-slide-up">
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.45em] text-white/60">
-              Pune • PMPL
+              Pune Soundtrack
             </p>
             <h1 className="text-5xl font-black tracking-tight drop-shadow-2xl md:text-6xl">
               PMPL FM
             </h1>
             <p className="mt-2 text-sm text-white/60">
-              {vibe} • {weather} • {time} • {destination}
+              Vibe • {vibe}
             </p>
           </div>
 
-          {/* Player card */}
-          <div className="glass rounded-[32px] p-5 shadow-2xl animate-slide-up-d1 md:p-7">
-            <MusicPlayer context={{ destination, weather, time, vibe }} />
-          </div>
+          {/* The Player Logic + Animations */}
+          <MusicPlayer context={{ destination: "Pune", weather: isRainy ? "Rainy" : "Sunny", time: "Day", vibe }} />
 
           {/* Back link */}
-          <div className="mt-5 text-center animate-fade-in">
+          <div className="mt-10 text-center animate-fade-in relative z-20">
             <button
               onClick={() => (window.location.href = "/")}
               className="text-xs text-white/35 hover:text-white/70 transition underline underline-offset-4"
             >
-              ← Change journey
+              ← Change vibe
             </button>
           </div>
 
@@ -73,7 +68,7 @@ export default function PlayerPage() {
     <Suspense
       fallback={
         <main className="flex min-h-screen items-center justify-center bg-black text-white">
-          <p className="animate-pulse text-sm text-white/60">Loading your journey...</p>
+          <p className="animate-pulse text-sm text-white/60">Loading your vibe...</p>
         </main>
       }
     >

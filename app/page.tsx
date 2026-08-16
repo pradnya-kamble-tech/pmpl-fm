@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 /* Floating particle dots rendered purely in CSS */
@@ -17,23 +16,13 @@ const PARTICLES = [
   { size: 3, top: "62%", left: "72%", animClass: "animate-float3" },
 ];
 
-const SELECT_OPTIONS = {
-  destination: ["College", "Office", "Home", "Cafe", "City", "Travel"],
-  weather: ["Sunny", "Rainy", "Cloudy", "Cold"],
-  time: ["Morning", "Afternoon", "Evening", "Night"],
-  vibe: ["Chill", "Energetic", "Happy", "Romantic", "Focus", "Nostalgic"],
-};
+const VIBES = ["Chill", "Energetic", "Happy", "Romantic", "Focus", "Nostalgic", "Rainy"];
 
 export default function Home() {
   const router = useRouter();
 
-  const [destination, setDestination] = useState("College");
-  const [weather, setWeather] = useState("Sunny");
-  const [time, setTime] = useState("Morning");
-  const [vibe, setVibe] = useState("Chill");
-
-  function createJourney() {
-    const params = new URLSearchParams({ destination, weather, time, vibe });
+  function selectVibe(vibe: string) {
+    const params = new URLSearchParams({ vibe });
     router.push(`/player?${params.toString()}`);
   }
 
@@ -45,12 +34,12 @@ export default function Home() {
         className="absolute inset-0 scale-110 bg-cover bg-center"
         style={{
           backgroundImage: "url('/assets/images/wallpaper.jpg')",
-          filter: "blur(10px) brightness(0.55)",
+          filter: "blur(8px) brightness(0.6)",
         }}
       />
 
       {/* ── Dark gradient veil ── */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/75" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/80" />
 
       {/* ── Floating particles ── */}
       {PARTICLES.map((p, i) => (
@@ -63,74 +52,34 @@ export default function Home() {
 
       {/* ── Content ── */}
       <div className="relative z-10 flex min-h-screen items-center justify-center px-5 py-10">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-2xl">
 
           {/* Heading */}
-          <div className="mb-8 text-center text-white animate-slide-up">
+          <div className="mb-12 text-center text-white animate-slide-up">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.4em] text-white/60">
               Pune • PMPL • Music
             </p>
             <h1 className="text-6xl font-black tracking-tight drop-shadow-2xl">
               PMPL FM
             </h1>
-            <p className="mt-3 text-sm italic text-white/70">
-              Your Pune journey has a soundtrack.
+            <p className="mt-4 text-sm italic text-white/70">
+              Pick your vibe. Let Pune do the rest.
             </p>
           </div>
 
-          {/* ── Journey Form (no login needed!) ── */}
-          <div className="glass rounded-[28px] p-6 shadow-2xl animate-slide-up-d1">
-
-            <div className="mb-6 animate-slide-up-d2">
-              <p className="text-xs font-medium uppercase tracking-[0.25em] text-white/45">
-                Build your journey
-              </p>
-              <p className="mt-1.5 text-xl font-semibold text-white">
-                What should Pune sound like today?
-              </p>
-            </div>
-
-            {/* Form fields */}
-            {([
-              { label: "Where are you going?", value: destination, set: setDestination, key: "destination", delay: "animate-slide-up-d2" },
-              { label: "Weather", value: weather, set: setWeather, key: "weather", delay: "animate-slide-up-d3" },
-              { label: "Time of day", value: time, set: setTime, key: "time", delay: "animate-slide-up-d4" },
-              { label: "Your vibe", value: vibe, set: setVibe, key: "vibe", delay: "animate-slide-up-d5" },
-            ] as const).map(({ label, value, set, key, delay }) => (
-              <div key={key} className={`mb-4 ${delay}`}>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-white/50">
-                  {label}
-                </label>
-                <select
-                  value={value}
-                  onChange={(e) => (set as (v: string) => void)(e.target.value)}
-                  className="select-field"
-                >
-                  {SELECT_OPTIONS[key as keyof typeof SELECT_OPTIONS].map(opt => (
-                    <option key={opt} className="bg-zinc-900">{opt}</option>
-                  ))}
-                </select>
-              </div>
-            ))}
-
-            {/* CTA */}
-            <div className="mt-6 animate-slide-up-d6">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-5 animate-slide-up-d1 mt-8">
+            {VIBES.map((v, i) => (
               <button
-                onClick={createJourney}
-                className="btn-shimmer group w-full rounded-2xl px-5 py-4 font-bold text-black transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                key={v}
+                onClick={() => selectVibe(v)}
+                className={`glass p-6 md:p-8 rounded-[28px] flex items-center justify-center hover:bg-white/10 hover:border-white/30 transition-all duration-300 active:scale-90 shadow-2xl animate-slide-up-d${(i % 3) + 2} group`}
               >
-                <span className="flex items-center justify-center gap-3">
-                  CREATE MY JOURNEY
-                  <span className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
+                <span className="font-black text-sm md:text-base tracking-[0.2em] text-white uppercase group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.9)] transition-all duration-300">
+                  {v}
                 </span>
               </button>
-            </div>
-
+            ))}
           </div>
-
-          <p className="mt-5 text-center text-xs text-white/35 animate-fade-in">
-            🎵 Free for everyone • No Premium needed • Made for Pune journeys
-          </p>
 
         </div>
       </div>
