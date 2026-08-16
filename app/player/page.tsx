@@ -33,14 +33,14 @@ function PlayerContent() {
 
           {/* Branding */}
           <div className="mb-7 text-center text-white animate-slide-up">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.45em] text-white/60">
-              Pune Soundtrack
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-white/60 drop-shadow-sm">
+              पुणे की हसीन शाम
             </p>
             <h1 className="text-5xl font-black tracking-tight drop-shadow-2xl md:text-6xl">
               PMPL FM
             </h1>
-            <p className="mt-2 text-sm text-white/60">
-              Vibe • {vibe}
+            <p className="mt-2 text-sm font-semibold tracking-wider text-white/60">
+              VIBE • {vibe.toUpperCase()}
             </p>
           </div>
 

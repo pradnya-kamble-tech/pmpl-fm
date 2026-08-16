@@ -56,14 +56,14 @@ export default function Home() {
 
           {/* Heading */}
           <div className="mb-12 text-center text-white animate-slide-up">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.4em] text-white/60">
-              Pune • PMPL • Music
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-white/60">
+              पुणे • PMPL • Music
             </p>
             <h1 className="text-6xl font-black tracking-tight drop-shadow-2xl">
               PMPL FM
             </h1>
-            <p className="mt-4 text-sm italic text-white/70">
-              Pick your vibe. Let Pune do the rest.
+            <p className="mt-4 text-[17px] font-medium text-white/80">
+              पुणे की हसीन शाम — Pick your vibe.
             </p>
           </div>
 
