@@ -37,7 +37,7 @@ function PlayerContent() {
               पुणे की हसीन शाम
             </p>
             <h1 className="text-5xl font-black tracking-tight drop-shadow-2xl md:text-6xl">
-              PMPL FM
+              Punekar FM
             </h1>
             <p className="mt-2 text-sm font-semibold tracking-wider text-white/60">
               VIBE • {vibe.toUpperCase()}

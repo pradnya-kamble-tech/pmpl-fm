@@ -10,7 +10,7 @@ export default function YouTubePlayerComponent({ playlist }: { playlist: PMPLPla
 
     // Track metadata
     const [title, setTitle] = useState("Pune Soundtrack...");
-    const [author, setAuthor] = useState("PMPL FM");
+    const [author, setAuthor] = useState("Punekar FM");
     const [videoId, setVideoId] = useState("");
 
     // Seek tracking
