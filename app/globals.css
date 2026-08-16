@@ -46,8 +46,6 @@
   /* Music notes float */
   --animate-note1: float-note 4s ease-in-out infinite;
   --animate-note2: float-note 5s ease-in-out infinite 1.2s;
-  --animate-note3: float-note 3.5s ease-in-out infinite 2.5s;
-
   /* Shimmer */
   --animate-shimmer: shimmer 2s linear infinite;
 

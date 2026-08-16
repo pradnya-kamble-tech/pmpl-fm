@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID;
 
-const REDIRECT_URI = "http://127.0.0.1:3000/callback";
+// Dynamic redirect URI will be used inside the component
 
 export default function CallbackPage() {
   const hasRun = useRef(false);
@@ -70,14 +70,15 @@ export default function CallbackPage() {
           );
 
         if (!savedState) {
-          setMessage(
-            "Missing Spotify state"
-          );
+          // If they just reloaded the callback page, the state is gone but token might be there.
+          if (localStorage.getItem("spotify_access_token")) {
+            window.location.href = "/";
+            return;
+          }
 
-          setDetails(
-            "spotify_auth_state was not found."
-          );
-
+          setMessage("Missing Spotify state");
+          setDetails("spotify_auth_state was not found.");
+          setTimeout(() => { window.location.href = "/"; }, 3000);
           return;
         }
 
@@ -131,7 +132,7 @@ export default function CallbackPage() {
 
         body.append(
           "redirect_uri",
-          REDIRECT_URI
+          window.location.origin + "/callback"
         );
 
         body.append(

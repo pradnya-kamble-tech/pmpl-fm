@@ -32,7 +32,7 @@ function PlayerContent() {
 
       {/* ── Content ── */}
       <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-10">
-        <div className="w-full max-w-lg">
+        <div className="w-full max-w-md">
 
           {/* Branding */}
           <div className="mb-7 text-center text-white animate-slide-up">

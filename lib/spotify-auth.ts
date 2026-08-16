@@ -2,7 +2,7 @@
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID;
 
-export const REDIRECT_URI = "http://127.0.0.1:3000/callback";
+export const getRedirectUri = () => typeof window !== "undefined" ? `${window.location.origin}/callback` : "http://127.0.0.1:3000/callback";
 
 export const SPOTIFY_SCOPES = [
   "streaming",
@@ -70,7 +70,7 @@ export async function createSpotifyAuthUrl(): Promise<string> {
 
   params.set("client_id", CLIENT_ID);
   params.set("response_type", "code");
-  params.set("redirect_uri", REDIRECT_URI);
+  params.set("redirect_uri", getRedirectUri());
   params.set("scope", SPOTIFY_SCOPES);
   params.set("state", state);
   params.set("code_challenge_method", "S256");

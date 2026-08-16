@@ -320,14 +320,14 @@ export default function MusicPlayer({ context }: { context: JourneyContext }) {
 
     return (
         <div className="relative w-full flex flex-col items-center overflow-hidden">
-            {/* Rain and notes overlays */}
+            {/* Rain, Sun and notes overlays */}
             {isRainy && <RainOverlay />}
             {isPlaying && <FloatingNotes />}
 
             <div className="relative z-10 w-full flex flex-col items-center">
                 {/* ── Vinyl disc ── */}
                 <div
-                    className={`relative mb-8 h-60 w-60 sm:h-72 sm:w-72 flex-shrink-0 rounded-full
+                    className={`relative mb-6 h-40 w-40 sm:h-48 sm:w-48 flex-shrink-0 rounded-full
                     ${isPlaying
                             ? "border-4 border-emerald-500/60"
                             : "border-4 border-white/10"
