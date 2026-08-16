@@ -1,48 +1,78 @@
 import type { JourneyContext } from "@/components/MusicPlayer";
 
 export interface PMPLPlaylist {
-  id: string;
+  id?: string;
+  videoIds?: string[];
   name: string;
 }
 
-// These are directly assigned from the user's specific YT links so every vibe is unique.
-const YOUTUBE_PLAYLISTS = {
-  chill: "RDhZdtlcuIgOg",
-  energetic: "RDVlyLyBqNvVE",
-  happy: "RDSPVlbJUdAOY",
-  romantic: "PLs9OWUC0914UQc82DJGGdiaa2Raqy92ue",
-  focus: "RDItzf85sP3mM",
-  nostalgic: "RDtwMWmXp9mu4",
-  rainy: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP",
-  fallback: "PLs9OWUC0914WDTaldAPxydE77cfZoOlBG",
-} as const;
-
-function getPlaylistName(playlistId: string): string {
-  if (playlistId === YOUTUBE_PLAYLISTS.chill) return "Pune Chill";
-  if (playlistId === YOUTUBE_PLAYLISTS.energetic) return "Pune Energy";
-  if (playlistId === YOUTUBE_PLAYLISTS.happy) return "Pune Joy";
-  if (playlistId === YOUTUBE_PLAYLISTS.romantic) return "Pune Romance";
-  if (playlistId === YOUTUBE_PLAYLISTS.focus) return "Pune Focus";
-  if (playlistId === YOUTUBE_PLAYLISTS.nostalgic) return "Pune Nostalgia";
-  if (playlistId === YOUTUBE_PLAYLISTS.rainy) return "Pune Rain";
-  return "Pune Soundtrack";
+// Utility to randomly select a source from the provided pool
+function pickRandom<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
 }
 
+// New mood-based configuration matching the exact requested sources
+const SOURCES = {
+  romantic: [
+    { id: "RDOo5tqEWm-jM", name: "Pune Romance" },
+    { id: "RDVlyLyBqNvVE", name: "Pune Romance" },
+    { id: "RDSPVlbJUdAOY", name: "Pune Romance" },
+    { id: "RD9T-Zbxg9X_4", name: "Pune Romance" },
+    { id: "RDDK_UsATwoxI", name: "Pune Romance" }
+  ],
+  chill: [
+    { id: "RDDK_UsATwoxI", name: "Pune Chill" },
+    { id: "RDmt9xg0mmt28", name: "Pune Chill" },
+    { id: "RDi1o1p_DD6TU", name: "Pune Chill" }
+  ],
+  happy: [
+    { id: "PLXVyeVgQgGOymi0MOddagfMuCOfMtjXYE", name: "Pune Joy" },
+    { id: "PLrAVuwXuwYjra056LcYb8Mn2xGz1ulu63", name: "Pune Joy" },
+    { id: "RDcaySD0OJJvk", name: "Pune Joy" }
+  ],
+  energetic: [
+    { id: "RDakjdj6iHttY", name: "Pune Energy" },
+    { id: "RDkl8T6tsOZJk", name: "Pune Energy" },
+    { id: "RDsOhESxhibAM", name: "Pune Energy" }
+  ],
+  focus: [
+    { id: "RDEMzBQ6yqsE0", name: "Pune Focus" },
+    { id: "RDNuwSE9Qh7rw", name: "Pune Focus" },
+    { id: "RDcxEv8whJhfI", name: "Pune Focus" }
+  ],
+  nostalgic: [
+    {
+      // Individual videos combined into an ad-hoc playback queue
+      videoIds: ["96zqryiNR-E", "oj9j7KCCX48", "BNfAf4To73c", "6x6WMkX0_-0"],
+      name: "Pune Nostalgia"
+    }
+  ],
+  rainy: [
+    { id: "PLs9OWUC0914VHSiPET56FI67yRnqtLUJP", name: "Pune Rain" },
+    { id: "RDUiuVUnePfGs", name: "Pune Rain" },
+    { id: "RD9T-Zbxg9X_4", name: "Pune Rain" },
+    { id: "RDOo5tqEWm-jM", name: "Pune Rain" }
+  ]
+};
+
 /**
- * Selects a curated YouTube playlist based on the user's journey.
+ * Selects a curated YouTube playlist sequence based on the user's journey.
  */
 export function getPlaylistForContext(context: JourneyContext): PMPLPlaylist {
   const vibe = context.vibe?.toLowerCase().trim();
+  const weather = context.weather?.toLowerCase().trim();
 
-  let playlistId: string = YOUTUBE_PLAYLISTS.fallback;
+  // Primary mapping - direct vibes
+  if (vibe === "romantic") return pickRandom(SOURCES.romantic);
+  if (vibe === "chill") return pickRandom(SOURCES.chill);
+  if (vibe === "happy") return pickRandom(SOURCES.happy);
+  if (vibe === "energetic") return pickRandom(SOURCES.energetic);
+  if (vibe === "focus") return pickRandom(SOURCES.focus);
+  if (vibe === "nostalgic" || vibe === "nostalgia") return pickRandom(SOURCES.nostalgic);
 
-  // We only rely on Vibe now since we removed the rest of the form!
-  if (vibe && vibe in YOUTUBE_PLAYLISTS) {
-    playlistId = YOUTUBE_PLAYLISTS[vibe as keyof typeof YOUTUBE_PLAYLISTS];
-  }
+  // Fallback weather logic (for Rainy weather if mood didn't win)
+  if (weather === "rainy") return pickRandom(SOURCES.rainy);
 
-  return {
-    id: playlistId,
-    name: getPlaylistName(playlistId),
-  };
+  // Final absolute fallback (Defaults to chill)
+  return pickRandom(SOURCES.chill);
 }

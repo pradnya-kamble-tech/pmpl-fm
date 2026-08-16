@@ -38,12 +38,16 @@ export default function YouTubePlayerComponent({ playlist }: { playlist: PMPLPla
         width: '48',
         playerVars: {
             autoplay: 1,
-            listType: 'playlist',
-            list: playlist.id,
             controls: 0,
             disablekb: 1,
             modestbranding: 1,
-            rel: 0
+            rel: 0,
+            ...(playlist.videoIds ? {
+                playlist: playlist.videoIds.join(',')
+            } : {
+                listType: 'playlist',
+                list: playlist.id
+            })
         },
     };
 
@@ -122,6 +126,7 @@ export default function YouTubePlayerComponent({ playlist }: { playlist: PMPLPla
                 {/* Left: 48x48 Thumbnail containing exact YouTube IFrame */}
                 <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-md bg-black">
                     <YouTube
+                        videoId={playlist.videoIds ? playlist.videoIds[0] : undefined}
                         opts={opts}
                         onReady={onReady}
                         onStateChange={onStateChange}

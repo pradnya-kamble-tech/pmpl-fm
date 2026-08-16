@@ -16,7 +16,7 @@ export async function playContextPlaylist(
         throw new Error("Spotify player device is not ready.");
     }
 
-    const playlistId = getPlaylistForContext(context).id;
+    const playlistId = getPlaylistForContext(context).id || "";
     const contextUri = `spotify:playlist:${playlistId}`;
 
     // Transfer playback to PMPL FM browser player

@@ -19,6 +19,8 @@ const PARTICLES = [
   { size: 3, top: "62%", left: "72%", animClass: "animate-float3" },
 ];
 
+import CinematicWeather from "@/components/CinematicWeather";
+
 const VIBES = ["Chill", "Energetic", "Happy", "Romantic", "Focus", "Nostalgic", "Rainy"];
 
 export default function Home() {
@@ -44,14 +46,8 @@ export default function Home() {
       {/* ── Dark gradient veil ── */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/80" />
 
-      {/* ── Floating particles ── */}
-      {PARTICLES.map((p, i) => (
-        <div
-          key={i}
-          className={`absolute rounded-full bg-white/25 ${p.animClass}`}
-          style={{ width: p.size, height: p.size, top: p.top, left: p.left }}
-        />
-      ))}
+      {/* ── Dynamic Cyclic Weather Background ── */}
+      <CinematicWeather />
 
       {/* ── Content ── */}
       <div className="relative z-10 flex min-h-screen items-center justify-center px-5 py-10">
