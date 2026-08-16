@@ -2,6 +2,9 @@
 
 import { useRouter } from "next/navigation";
 
+import { Righteous } from "next/font/google";
+const righteous = Righteous({ weight: "400", subsets: ["latin"] });
+
 /* Floating particle dots rendered purely in CSS */
 const PARTICLES = [
   { size: 4, top: "10%", left: "8%", animClass: "animate-float1" },
@@ -59,7 +62,7 @@ export default function Home() {
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-white/60">
               पुणे • Punekar • Music
             </p>
-            <h1 className="text-6xl font-black tracking-tight drop-shadow-2xl">
+            <h1 className={`${righteous.className} text-7xl md:text-8xl tracking-widest drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] mb-4`}>
               Punekar FM
             </h1>
             <p className="mt-4 text-[17px] font-medium text-white/80">
